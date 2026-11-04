@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9507e85ef805164419f937d233a0ebef, type: 3}
+  m_Name: Menu
+  m_EditorClassIdentifier: BigHat.MultiScene::BigHat.MultiScene.SceneGroup
+  scenes:
+  - guid: b126fc55986c68944b84cfbf4fdf046c
+    path: Assets/Samples/BigHat MultiScene/1.0.0/Basic Setup/Scenes/Menu.unity
+  - guid: b658fc63b3902d2469130d3800275864
+    path: Assets/Samples/BigHat MultiScene/1.0.0/Basic Setup/Scenes/Shared.unity
+  activeSceneIndex: 0

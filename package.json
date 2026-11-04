@@ -1,0 +1,29 @@
+{
+  "name": "com.bighat.multiscene",
+  "version": "1.0.0",
+  "displayName": "BigHat MultiScene",
+  "description": "Additive multi-scene architecture for Unity: a persistent Bootstrap scene, scene groups as assets, memory-aware transitions with real progress and an Editor Play Mode that always starts from the Bootstrap scene and reopens the scenes you were editing. No dependencies.",
+  "unity": "6000.0",
+  "documentationUrl": "https://github.com/MarceloAlves8799/BigHat.MultiScene/blob/main/Documentation~/en/index.md",
+  "changelogUrl": "https://github.com/MarceloAlves8799/BigHat.MultiScene/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/MarceloAlves8799/BigHat.MultiScene/blob/main/LICENSE.md",
+  "keywords": [
+    "scene",
+    "multi-scene",
+    "additive",
+    "bootstrap",
+    "scene-management",
+    "loading"
+  ],
+  "author": {
+    "name": "Marcelo Alves",
+    "url": "https://github.com/MarceloAlves8799"
+  },
+  "samples": [
+    {
+      "displayName": "Basic Setup",
+      "description": "Bootstrap scene with a fading loading screen, two scene groups and a shared scene that stays loaded between them.",
+      "path": "Samples~/Basic"
+    }
+  ]
+}
