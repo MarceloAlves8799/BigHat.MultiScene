@@ -95,7 +95,7 @@ Por operação, em 100.000 operações:
 
 No startup, o Eflatun também carrega e lê o seu mapa JSON: 0,05 ms e 16 KB para um projeto com 17 cenas, e isso cresce com o número de cenas. Numa build Mono, as dependências antigas acrescentam cerca de 1,3 MB de código gerenciado (Newtonsoft.Json 676 KB, UniTask 609 KB, Eflatun 30 KB). O pacote inteiro tem 20 KB.
 
-**Decisão:** um `SceneReference` próprio que guarda o caminho, e `Scene.handle` para identificar cenas carregadas.
+**Decisão:** um `SceneReference` próprio que guarda o caminho, e `==` entre cenas, que compara o `Scene.handle`, para identificar cenas carregadas.
 
 ### 4. Cenas compartilhadas: diff contra recarregar tudo
 

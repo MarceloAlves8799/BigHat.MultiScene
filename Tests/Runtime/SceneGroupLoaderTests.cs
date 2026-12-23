@@ -226,6 +226,18 @@ namespace BigHat.MultiScene.Tests
             Assert.AreEqual(1, SceneManager.loadedSceneCount);
         }
 
+        [UnityTest]
+        public IEnumerator BootstrapSceneListedInAGroupIsNeverReloaded()
+        {
+            var bootstrapPath = MultiSceneManager.BootstrapScene.path;
+
+            yield return Run(MultiSceneManager.LoadAsync(Group("Bootstrap+A", 1, bootstrapPath, SceneA), true));
+
+            Assert.AreEqual(1, CountLoaded(bootstrapPath));
+            Assert.AreEqual(1, CountLoaded(SceneA));
+            Assert.AreEqual(2, SceneManager.loadedSceneCount);
+        }
+
         private SceneGroup Group(string name, int activeSceneIndex, params string[] paths)
         {
             var scenes = new SceneReference[paths.Length];

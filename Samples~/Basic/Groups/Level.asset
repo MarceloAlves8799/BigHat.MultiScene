@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BigHat.MultiScene::BigHat.MultiScene.SceneGroup
   scenes:
   - guid: 40309e348f9d5f64aa3cbcf3cc5cecf4
-    path: Assets/Samples/BigHat MultiScene/1.0.0/Basic Setup/Scenes/Level.unity
+    path: Assets/Samples/BigHat MultiScene/1.0.1/Basic Setup/Scenes/Level.unity
   - guid: b658fc63b3902d2469130d3800275864
-    path: Assets/Samples/BigHat MultiScene/1.0.0/Basic Setup/Scenes/Shared.unity
+    path: Assets/Samples/BigHat MultiScene/1.0.1/Basic Setup/Scenes/Shared.unity
   activeSceneIndex: 0

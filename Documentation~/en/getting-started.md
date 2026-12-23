@@ -14,10 +14,10 @@
 3. Paste the URL and confirm:
 
 ```
-https://github.com/MarceloAlves8799/BigHat.MultiScene.git#v1.0.0
+https://github.com/MarceloAlves8799/BigHat.MultiScene.git#v1.0.1
 ```
 
-The `#v1.0.0` suffix pins the version. Remove it to always follow the latest commit of the default branch.
+The `#v1.0.1` suffix pins the version. Remove it to always follow the latest commit of the default branch.
 
 ## Core idea
 

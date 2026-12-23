@@ -24,7 +24,7 @@ Unity **6000.0** ou mais recente.
 Em **Window > Package Manager**, clique em **+ > Add package from git URL...** e cole:
 
 ```
-https://github.com/MarceloAlves8799/BigHat.MultiScene.git#v1.0.0
+https://github.com/MarceloAlves8799/BigHat.MultiScene.git#v1.0.1
 ```
 
 ## Início rápido

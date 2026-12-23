@@ -88,7 +88,7 @@ The transition algorithm. It is internal: the public surface is `MultiSceneManag
 #### State
 
 - `operations`: a `List` of `PendingOperation` structs (operation, kind, path, scene). It is allocated once and reused by every transition.
-- `scenesToUnload`, `retainedHandles`: reusable lists filled by `Prepare`.
+- `scenesToUnload`, `retainedScenes`: reusable lists filled by `Prepare`.
 - `loadingGroup`: the group being loaded, or `null`. `IsLoading` is `loadingGroup != null`.
 - `completedSteps` and `totalSteps`, used to compute `Progress`.
 
@@ -104,9 +104,10 @@ Two internal switches, `UnloadBeforeLoad` and `QueueAllOperations`, exist only s
 2. **Cancellation.** The token is `Application.exitCancellationToken`, which Unity cancels when Play Mode ends or the application quits. If the caller passed a token, both are linked. A cancelled transition stops quietly, without `GroupLoaded`.
 3. **Start.** `GroupLoadStarted` is raised, then `ISceneTransition.BeginAsync` is awaited. Next, `Application.backgroundLoadingPriority` is set to `LoadingPriority` (`High` by default). The previous value is saved and restored as soon as the scenes are loaded, and also in the `finally` block if the transition fails or is cancelled.
 4. **`Prepare`** decides what to do before anything changes:
-   - For each scene of the group, `SceneManager.GetSceneByPath` tells whether it is already loaded. A loaded scene is *retained* (its `handle` is stored) unless `reload` is `true`. Otherwise it counts as a load.
+   - For each scene of the group, `SceneManager.GetSceneByPath` tells whether it is already loaded. A loaded scene is *retained* (added to `retainedScenes`) unless `reload` is `true`. Otherwise it counts as a load.
    - Every loaded scene that is not the bootstrap and is not retained goes to `scenesToUnload`.
-   - Scenes are identified by `Scene.handle`, an integer. Comparing names, as the previous versions did, allocates a new string on each `Scene.name` call and breaks when two scenes in different folders share a name.
+   - Scenes are compared with `==`, which compares their `Scene.handle` and allocates nothing. The handle itself is never stored, because its type depends on the Unity version: `int` up to 6000.2, `SceneHandle` from 6000.3. Comparing names, as the previous versions did, allocates a new string on each `Scene.name` call and breaks when two scenes in different folders share a name.
+   - The lists are searched by the small `Contains` method instead of `List<Scene>.Contains`, which would box every scene it compares and create garbage.
    - `totalSteps` = loads + unloads + one release step if memory will be released.
 5. **Active scene.** If the current active scene is about to be unloaded, the bootstrap becomes the active scene first. Objects created during the transition, for example by `OnDisable` or `OnDestroy` handlers or by the loading screen, then land in a scene that stays loaded. When the active scene is kept, nothing changes, so `SceneManager.activeSceneChanged` does not fire for nothing.
 6. **Queue everything.** All operations are started in the same frame, in this order:
@@ -225,7 +226,7 @@ Two Unity callbacks in one class:
 - the concurrent-load warning;
 - monotonic progress;
 - cancellation;
-- the bootstrap scene never being unloaded.
+- the bootstrap scene never being unloaded, nor reloaded when a group lists it.
 
 To run them in your project, add the package to `testables` in `Packages/manifest.json`:
 

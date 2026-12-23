@@ -95,7 +95,7 @@ O algoritmo de transição. É interno: a API pública é o `MultiSceneManager`.
 #### Estado
 
 - `operations`: uma `List` de structs `PendingOperation` (operação, tipo, caminho, cena). É alocada uma vez e reaproveitada em todas as transições.
-- `scenesToUnload` e `retainedHandles`: listas reaproveitadas, preenchidas pelo `Prepare`.
+- `scenesToUnload` e `retainedScenes`: listas reaproveitadas, preenchidas pelo `Prepare`.
 - `loadingGroup`: o grupo sendo carregado, ou `null`. `IsLoading` é `loadingGroup != null`.
 - `completedSteps` e `totalSteps`, usados para calcular o `Progress`.
 
@@ -111,9 +111,10 @@ Duas chaves internas, `UnloadBeforeLoad` e `QueueAllOperations`, existem só par
 2. **Cancelamento.** O token é o `Application.exitCancellationToken`, que o Unity cancela quando o Play Mode termina ou a aplicação fecha. Se quem chamou passou um token, os dois são ligados. Uma transição cancelada para em silêncio, sem `GroupLoaded`.
 3. **Início.** `GroupLoadStarted` é disparado e depois o `ISceneTransition.BeginAsync` é aguardado. Em seguida, o `Application.backgroundLoadingPriority` recebe o valor de `LoadingPriority` (`High` por padrão). O valor anterior é guardado e restaurado assim que as cenas carregam, e também no bloco `finally`, se a transição falhar ou for cancelada.
 4. **`Prepare`** decide o que fazer antes de mudar qualquer coisa:
-   - Para cada cena do grupo, `SceneManager.GetSceneByPath` diz se ela já está carregada. Uma cena carregada é *mantida* (seu `handle` é guardado), a não ser que `reload` seja `true`. Caso contrário, ela conta como um carregamento.
+   - Para cada cena do grupo, `SceneManager.GetSceneByPath` diz se ela já está carregada. Uma cena carregada é *mantida* (vai para `retainedScenes`), a não ser que `reload` seja `true`. Caso contrário, ela conta como um carregamento.
    - Toda cena carregada que não é o bootstrap nem foi mantida vai para `scenesToUnload`.
-   - As cenas são identificadas por `Scene.handle`, um inteiro. Comparar nomes, como as versões anteriores faziam, aloca uma string nova a cada `Scene.name` e quebra quando duas cenas em pastas diferentes têm o mesmo nome.
+   - As cenas são comparadas com `==`, que compara o `Scene.handle` delas e não aloca nada. O handle em si nunca é guardado, porque o tipo dele depende da versão do Unity: `int` até a 6000.2, `SceneHandle` a partir da 6000.3. Comparar nomes, como as versões anteriores faziam, aloca uma string nova a cada `Scene.name` e quebra quando duas cenas em pastas diferentes têm o mesmo nome.
+   - A busca nas listas usa o pequeno método `Contains` em vez de `List<Scene>.Contains`, que faria boxing de cada cena comparada e geraria lixo.
    - `totalSteps` = carregamentos + descarregamentos + um passo de liberação, se a memória for liberada.
 5. **Cena ativa.** Se a cena ativa atual vai ser descarregada, o bootstrap vira a cena ativa antes. Assim, objetos criados durante a transição, por exemplo por handlers de `OnDisable` ou `OnDestroy` ou pela tela de loading, vão para uma cena que continua carregada. Quando a cena ativa é mantida, nada muda, e o `SceneManager.activeSceneChanged` não dispara à toa.
 6. **Enfileirar tudo.** Todas as operações são iniciadas no mesmo frame, nesta ordem:
@@ -232,7 +233,7 @@ O `RefreshAll` encontra todo `SceneGroup` em `Assets`, atualiza cada referência
 - o warning de load simultâneo;
 - progresso monotônico;
 - cancelamento;
-- a cena bootstrap nunca sendo descarregada.
+- a cena bootstrap nunca sendo descarregada, nem recarregada quando um grupo a inclui.
 
 Para rodá-los no seu projeto, adicione o pacote em `testables` no `Packages/manifest.json`:
 

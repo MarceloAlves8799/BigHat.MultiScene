@@ -14,10 +14,10 @@
 3. Cole a URL e confirme:
 
 ```
-https://github.com/MarceloAlves8799/BigHat.MultiScene.git#v1.0.0
+https://github.com/MarceloAlves8799/BigHat.MultiScene.git#v1.0.1
 ```
 
-O sufixo `#v1.0.0` fixa a versão. Sem ele, o pacote acompanha sempre o último commit da branch padrão.
+O sufixo `#v1.0.1` fixa a versão. Sem ele, o pacote acompanha sempre o último commit da branch padrão.
 
 ## Ideia central
 

@@ -2,6 +2,13 @@
 
 All notable changes to this package are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-23
+
+### Fixed
+
+- Compile error on Unity 6000.5 and newer, including Unity 6.7 LTS, where a scene handle can no longer be converted to `int`. The loader now compares scenes directly, so the same code compiles on every version from 6000.0.
+- The deprecation warnings that the same code produced on Unity 6000.4.
+
 ## [1.0.0] - 2026-11-03
 
 ### Added

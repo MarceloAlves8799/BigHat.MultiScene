@@ -35,7 +35,7 @@ namespace BigHat.MultiScene
 
         private readonly List<PendingOperation> operations = new List<PendingOperation>(8);
         private readonly List<Scene> scenesToUnload = new List<Scene>(8);
-        private readonly List<int> retainedHandles = new List<int>(8);
+        private readonly List<Scene> retainedScenes = new List<Scene>(8);
 
         private Scene bootstrapScene;
         private SceneGroup loadingGroup;
@@ -116,7 +116,7 @@ namespace BigHat.MultiScene
                 Prepare(group, reload);
 
                 var bootstrap = BootstrapScene;
-                if (bootstrap.isLoaded && WillUnload(SceneManager.GetActiveScene()))
+                if (bootstrap.isLoaded && Contains(scenesToUnload, SceneManager.GetActiveScene()))
                 {
                     SceneManager.SetActiveScene(bootstrap);
                 }
@@ -185,7 +185,7 @@ namespace BigHat.MultiScene
 
         private void Prepare(SceneGroup group, bool reload)
         {
-            var bootstrapHandle = BootstrapScene.handle;
+            var bootstrap = BootstrapScene;
             var loadCount = 0;
 
             for (var i = 0; i < group.Count; i++)
@@ -198,9 +198,9 @@ namespace BigHat.MultiScene
                 }
 
                 var scene = SceneManager.GetSceneByPath(reference.Path);
-                if (scene.isLoaded && (!reload || scene.handle == bootstrapHandle))
+                if (scene.isLoaded && (!reload || scene == bootstrap))
                 {
-                    retainedHandles.Add(scene.handle);
+                    retainedScenes.Add(scene);
                 }
                 else
                 {
@@ -211,7 +211,7 @@ namespace BigHat.MultiScene
             for (var i = 0; i < SceneManager.sceneCount; i++)
             {
                 var scene = SceneManager.GetSceneAt(i);
-                if (scene.isLoaded && scene.handle != bootstrapHandle && !retainedHandles.Contains(scene.handle))
+                if (scene.isLoaded && scene != bootstrap && !Contains(retainedScenes, scene))
                 {
                     scenesToUnload.Add(scene);
                 }
@@ -251,7 +251,7 @@ namespace BigHat.MultiScene
 
         private void QueueLoads(SceneGroup group, bool reload)
         {
-            var bootstrapHandle = BootstrapScene.handle;
+            var bootstrap = BootstrapScene;
 
             for (var i = 0; i < group.Count; i++)
             {
@@ -262,7 +262,7 @@ namespace BigHat.MultiScene
                 }
 
                 var existing = SceneManager.GetSceneByPath(reference.Path);
-                if (existing.isLoaded && (!reload || existing.handle == bootstrapHandle))
+                if (existing.isLoaded && (!reload || existing == bootstrap))
                 {
                     continue;
                 }
@@ -319,19 +319,6 @@ namespace BigHat.MultiScene
             operations.Clear();
         }
 
-        private bool WillUnload(Scene scene)
-        {
-            for (var i = 0; i < scenesToUnload.Count; i++)
-            {
-                if (scenesToUnload[i].handle == scene.handle)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         private void Notify(in PendingOperation entry)
         {
             if (entry.Kind == OperationKind.Unload)
@@ -348,7 +335,7 @@ namespace BigHat.MultiScene
         {
             operations.Clear();
             scenesToUnload.Clear();
-            retainedHandles.Clear();
+            retainedScenes.Clear();
         }
 
         private static AsyncOperation StartLoad(SceneGroup group, string path)
@@ -375,6 +362,19 @@ namespace BigHat.MultiScene
             {
                 SceneManager.SetActiveScene(scene);
             }
+        }
+
+        private static bool Contains(List<Scene> scenes, Scene scene)
+        {
+            for (var i = 0; i < scenes.Count; i++)
+            {
+                if (scenes[i] == scene)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool IsAlive(ISceneTransition transition)
